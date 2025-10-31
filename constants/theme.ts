@@ -5,26 +5,36 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const darkGray = '#303030';
+const darkerGray = '#171717';
+const white = '#ffffff';
+const coral = '#dc4c32';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: white,
+    background: darkerGray,
+    tint: white,
+    icon: white,
+    tabIconDefault: '#666666',
+    tabIconSelected: white,
+    secondary: coral,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: white,
+    background: darkerGray,
+    tint: white,
+    icon: white,
+    tabIconDefault: '#666666',
+    tabIconSelected: white,
+    secondary: coral,
   },
+};
+
+export const Button = {
+  borderRadius: 9999,
+  paddingVertical: 16,
+  paddingHorizontal: 24,
 };
 
 export const Fonts = Platform.select({
