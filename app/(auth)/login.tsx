@@ -1,21 +1,28 @@
+// External modules and React-related imports
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
+import { useIntl } from 'react-intl';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 
+// Application utilities and constants
 import { Colors } from '@/constants/theme';
+import spacing from '@/constants/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/hooks/useAuth';
 
+// UI Components
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedLink } from '@/components/themed-link';
+
 export default function LoginScreen() {
+  const intl = useIntl();
   const colorScheme = useColorScheme();
   const router = useRouter();
   const colors = Colors[colorScheme ?? 'light'];
@@ -28,18 +35,18 @@ export default function LoginScreen() {
 
   const validateForm = () => {
     if (!email.trim()) {
-      setError('Please enter your email');
+      setError(intl.formatMessage({ id: 'auth.login.errorEmailRequired' }));
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError('Please enter a valid email address');
+      setError(intl.formatMessage({ id: 'auth.login.errorEmailInvalid' }));
       return false;
     }
 
     if (!password) {
-      setError('Please enter your password');
+      setError(intl.formatMessage({ id: 'auth.login.errorPasswordRequired' }));
       return false;
     }
 
@@ -59,14 +66,15 @@ export default function LoginScreen() {
       const { error } = await signIn(email, password);
 
       if (error) {
-        setError(error.message || 'Failed to sign in');
+        setError(error.message || intl.formatMessage({ id: 'auth.login.errorSignInFailed' }));
         setLoading(false);
         return;
       }
 
-      // Login successful - auth state will handle navigation
-    } catch (err) {
-      setError('An unexpected error occurred');
+      // Login successful - navigate to tabs
+      router.replace('/(tabs)');
+    } catch {
+      setError(intl.formatMessage({ id: 'auth.login.errorUnexpected' }));
       setLoading(false);
     }
   };
@@ -77,9 +85,11 @@ export default function LoginScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
+        <Text style={[styles.title, { color: colors.text }]}>
+          {intl.formatMessage({ id: 'auth.login.title' })}
+        </Text>
         <Text style={[styles.subtitle, { color: colors.icon }]}>
-          Enter your credentials to continue
+          {intl.formatMessage({ id: 'auth.login.subtitle' })}
         </Text>
 
         <View style={styles.form}>
@@ -90,7 +100,9 @@ export default function LoginScreen() {
           ) : null}
 
           <View style={styles.inputContainer}>
-            <Text style={[styles.label, { color: colors.text }]}>Email</Text>
+            <Text style={[styles.label, { color: colors.text }]}>
+              {intl.formatMessage({ id: 'auth.login.email' })}
+            </Text>
             <TextInput
               style={[
                 styles.input,
@@ -101,7 +113,7 @@ export default function LoginScreen() {
                   borderWidth: 1,
                 },
               ]}
-              placeholder="Enter your email"
+              placeholder={intl.formatMessage({ id: 'auth.login.emailPlaceholder' })}
               placeholderTextColor="#E8A09E"
               value={email}
               onChangeText={setEmail}
@@ -113,7 +125,9 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={[styles.label, { color: colors.text }]}>Password</Text>
+            <Text style={[styles.label, { color: colors.text }]}>
+              {intl.formatMessage({ id: 'auth.login.password' })}
+            </Text>
             <TextInput
               style={[
                 styles.input,
@@ -124,7 +138,7 @@ export default function LoginScreen() {
                   borderWidth: 1,
                 },
               ]}
-              placeholder="Enter your password"
+              placeholder={intl.formatMessage({ id: 'auth.login.passwordPlaceholder' })}
               placeholderTextColor="#E8A09E"
               value={password}
               onChangeText={setPassword}
@@ -135,31 +149,20 @@ export default function LoginScreen() {
             />
           </View>
 
-          <Pressable
-            style={[
-              styles.button,
-              { backgroundColor: colors.tint },
-              loading && styles.buttonDisabled,
-            ]}
+          <ThemedButton
+            title={intl.formatMessage({ id: 'auth.login.button' })}
             onPress={handleLogin}
+            loading={loading}
             disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#283C41" />
-            ) : (
-              <Text style={styles.buttonText}>Log In</Text>
-            )}
-          </Pressable>
+            style={styles.button}
+          />
 
-          <Pressable
-            style={styles.linkButton}
+          <ThemedLink
+            title={intl.formatMessage({ id: 'auth.login.signUpLink' })}
             onPress={() => router.push('/(auth)/register')}
             disabled={loading}
-          >
-            <Text style={[styles.linkText, { color: colors.tint }]}>
-              Don't have an account? Sign Up
-            </Text>
-          </Pressable>
+            style={styles.linkButton}
+          />
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -174,16 +177,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.lg,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
     fontSize: 16,
-    marginBottom: 32,
+    marginBottom: spacing.xl,
     textAlign: 'center',
   },
   form: {
@@ -196,50 +199,27 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   input: {
-    padding: 16,
+    padding: spacing.md,
     borderRadius: 12,
     fontSize: 16,
   },
   button: {
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  buttonText: {
-    color: '#283C41',
-    fontSize: 18,
-    fontWeight: '600',
+    marginTop: spacing.sm,
   },
   linkButton: {
-    marginTop: 16,
-    alignItems: 'center',
-  },
-  linkText: {
-    fontSize: 16,
-    fontWeight: '500',
+    marginTop: spacing.md,
   },
   errorContainer: {
     padding: 12,
     borderRadius: 8,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   errorText: {
     fontSize: 14,
     textAlign: 'center',
     fontWeight: '500',
-  },
-  buttonDisabled: {
-    opacity: 0.6,
   },
 });

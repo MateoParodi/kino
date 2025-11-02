@@ -1,11 +1,11 @@
+// External modules and React-related imports
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
+import { useIntl } from 'react-intl';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,11 +13,18 @@ import {
   View,
 } from 'react-native';
 
+// Application utilities and constants
 import { Colors } from '@/constants/theme';
+import spacing from '@/constants/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/hooks/useAuth';
 
+// UI Components
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedLink } from '@/components/themed-link';
+
 export default function RegisterScreen() {
+  const intl = useIntl();
   const colorScheme = useColorScheme();
   const router = useRouter();
   const colors = Colors[colorScheme ?? 'light'];
@@ -32,33 +39,33 @@ export default function RegisterScreen() {
 
   const validateForm = () => {
     if (!name.trim()) {
-      setError('Please enter your name');
+      setError(intl.formatMessage({ id: 'auth.register.errorNameRequired' }));
       return false;
     }
 
     if (!email.trim()) {
-      setError('Please enter your email');
+      setError(intl.formatMessage({ id: 'auth.register.errorEmailRequired' }));
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError('Please enter a valid email address');
+      setError(intl.formatMessage({ id: 'auth.register.errorEmailInvalid' }));
       return false;
     }
 
     if (!password) {
-      setError('Please enter a password');
+      setError(intl.formatMessage({ id: 'auth.register.errorPasswordRequired' }));
       return false;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError(intl.formatMessage({ id: 'auth.register.errorPasswordLength' }));
       return false;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(intl.formatMessage({ id: 'auth.register.errorPasswordMismatch' }));
       return false;
     }
 
@@ -78,24 +85,24 @@ export default function RegisterScreen() {
       const { error } = await signUp(email, password, name);
 
       if (error) {
-        setError(error.message || 'Failed to create account');
+        setError(error.message || intl.formatMessage({ id: 'auth.register.errorCreateAccountFailed' }));
         setLoading(false);
         return;
       }
 
       // Registration successful
       Alert.alert(
-        'Success!',
-        'Your account has been created. Please check your email to verify your account.',
+        intl.formatMessage({ id: 'auth.register.successTitle' }),
+        intl.formatMessage({ id: 'auth.register.successMessage' }),
         [
           {
-            text: 'OK',
+            text: intl.formatMessage({ id: 'common.ok' }),
             onPress: () => router.push('/(auth)/login'),
           },
         ]
       );
-    } catch (err) {
-      setError('An unexpected error occurred');
+    } catch {
+      setError(intl.formatMessage({ id: 'auth.register.errorUnexpected' }));
     } finally {
       setLoading(false);
     }
@@ -111,9 +118,11 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.content}>
-          <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {intl.formatMessage({ id: 'auth.register.title' })}
+          </Text>
           <Text style={[styles.subtitle, { color: colors.icon }]}>
-            Fill in your details to get started
+            {intl.formatMessage({ id: 'auth.register.subtitle' })}
           </Text>
 
           <View style={styles.form}>
@@ -124,7 +133,9 @@ export default function RegisterScreen() {
             ) : null}
 
             <View style={styles.inputContainer}>
-              <Text style={[styles.label, { color: colors.text }]}>Name</Text>
+              <Text style={[styles.label, { color: colors.text }]}>
+                {intl.formatMessage({ id: 'auth.register.name' })}
+              </Text>
               <TextInput
                 style={[
                   styles.input,
@@ -135,7 +146,7 @@ export default function RegisterScreen() {
                     borderWidth: 1,
                   },
                 ]}
-                placeholder="Enter your full name"
+                placeholder={intl.formatMessage({ id: 'auth.register.namePlaceholder' })}
                 placeholderTextColor="#E8A09E"
                 value={name}
                 onChangeText={setName}
@@ -146,7 +157,9 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.inputContainer}>
-              <Text style={[styles.label, { color: colors.text }]}>Email</Text>
+              <Text style={[styles.label, { color: colors.text }]}>
+                {intl.formatMessage({ id: 'auth.register.email' })}
+              </Text>
               <TextInput
                 style={[
                   styles.input,
@@ -157,7 +170,7 @@ export default function RegisterScreen() {
                     borderWidth: 1,
                   },
                 ]}
-                placeholder="Enter your email"
+                placeholder={intl.formatMessage({ id: 'auth.register.emailPlaceholder' })}
                 placeholderTextColor="#E8A09E"
                 value={email}
                 onChangeText={setEmail}
@@ -169,7 +182,9 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.inputContainer}>
-              <Text style={[styles.label, { color: colors.text }]}>Password</Text>
+              <Text style={[styles.label, { color: colors.text }]}>
+                {intl.formatMessage({ id: 'auth.register.password' })}
+              </Text>
               <TextInput
                 style={[
                   styles.input,
@@ -180,7 +195,7 @@ export default function RegisterScreen() {
                     borderWidth: 1,
                   },
                 ]}
-                placeholder="Create a password (min. 6 characters)"
+                placeholder={intl.formatMessage({ id: 'auth.register.passwordPlaceholder' })}
                 placeholderTextColor="#E8A09E"
                 value={password}
                 onChangeText={setPassword}
@@ -192,7 +207,9 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.inputContainer}>
-              <Text style={[styles.label, { color: colors.text }]}>Confirm Password</Text>
+              <Text style={[styles.label, { color: colors.text }]}>
+                {intl.formatMessage({ id: 'auth.register.confirmPassword' })}
+              </Text>
               <TextInput
                 style={[
                   styles.input,
@@ -203,7 +220,7 @@ export default function RegisterScreen() {
                     borderWidth: 1,
                   },
                 ]}
-                placeholder="Confirm your password"
+                placeholder={intl.formatMessage({ id: 'auth.register.confirmPasswordPlaceholder' })}
                 placeholderTextColor="#E8A09E"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
@@ -214,31 +231,20 @@ export default function RegisterScreen() {
               />
             </View>
 
-            <Pressable
-              style={[
-                styles.button,
-                { backgroundColor: colors.tint },
-                loading && styles.buttonDisabled,
-              ]}
+            <ThemedButton
+              title={intl.formatMessage({ id: 'auth.register.button' })}
               onPress={handleRegister}
+              loading={loading}
               disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#283C41" />
-              ) : (
-                <Text style={styles.buttonText}>Register</Text>
-              )}
-            </Pressable>
+              style={styles.button}
+            />
 
-            <Pressable
-              style={styles.linkButton}
+            <ThemedLink
+              title={intl.formatMessage({ id: 'auth.register.signInLink' })}
               onPress={() => router.push('/(auth)/login')}
               disabled={loading}
-            >
-              <Text style={[styles.linkText, { color: colors.tint }]}>
-                Already have an account? Sign In
-              </Text>
-            </Pressable>
+              style={styles.linkButton}
+            />
           </View>
         </View>
       </ScrollView>
@@ -257,17 +263,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 40,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
     fontSize: 16,
-    marginBottom: 32,
+    marginBottom: spacing.xl,
     textAlign: 'center',
   },
   form: {
@@ -280,50 +286,27 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   input: {
-    padding: 16,
+    padding: spacing.md,
     borderRadius: 12,
     fontSize: 16,
   },
   button: {
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  buttonText: {
-    color: '#283C41',
-    fontSize: 18,
-    fontWeight: '600',
+    marginTop: spacing.sm,
   },
   linkButton: {
-    marginTop: 16,
-    alignItems: 'center',
-  },
-  linkText: {
-    fontSize: 16,
-    fontWeight: '500',
+    marginTop: spacing.md,
   },
   errorContainer: {
     padding: 12,
     borderRadius: 8,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   errorText: {
     fontSize: 14,
     textAlign: 'center',
     fontWeight: '500',
-  },
-  buttonDisabled: {
-    opacity: 0.6,
   },
 });

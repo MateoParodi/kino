@@ -1,9 +1,15 @@
+// External modules and React-related imports
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+// Application utilities and constants
 import { Colors } from '@/constants/theme';
+import spacing from '@/constants/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
+// UI Components
+import { ThemedButton } from '@/components/themed-button';
 
 export default function Onboarding2Screen() {
   const colorScheme = useColorScheme();
@@ -32,12 +38,10 @@ export default function Onboarding2Screen() {
           />
         </View>
 
-        <Pressable
-          style={[styles.button, { backgroundColor: colors.tint }]}
+        <ThemedButton
+          title="Next"
           onPress={() => router.push('/(auth)/onboarding3')}
-        >
-          <Text style={styles.buttonText}>Next</Text>
-        </Pressable>
+        />
       </View>
     </View>
   );
@@ -57,18 +61,18 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 80,
-    marginBottom: 32,
+    marginBottom: spacing.xl,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 16,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: spacing.lg,
   },
   footer: {
     paddingBottom: 60,
@@ -78,30 +82,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 32,
-    gap: 8,
+    marginBottom: spacing.xl,
+    gap: spacing.sm,
   },
   paginationDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  button: {
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  buttonText: {
-    color: '#283C41',
-    fontSize: 18,
-    fontWeight: '600',
+    width: spacing.sm,
+    height: spacing.sm,
+    borderRadius: spacing.xs,
   },
 });
 

@@ -6,7 +6,7 @@
 import { Platform } from 'react-native';
 
 const darkGray = '#303030';
-const darkerGray = '#171717';
+const darkerGray = '#000000';
 const white = '#ffffff';
 const coral = '#dc4c32';
 

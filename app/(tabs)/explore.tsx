@@ -7,6 +7,7 @@ import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import spacing from '@/constants/spacing';
 import { Fonts } from '@/constants/theme';
 
 export default function TabTwoScreen() {
@@ -107,6 +108,6 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
 });

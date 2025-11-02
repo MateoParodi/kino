@@ -1,33 +1,57 @@
+// External modules and React-related imports
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useIntl } from 'react-intl';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+// Application utilities and constants
+import spacing from '@/constants/spacing';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+// UI Components
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedLink } from '@/components/themed-link';
+
 export default function StartScreen() {
+  const intl = useIntl();
   const colorScheme = useColorScheme();
   const router = useRouter();
   const colors = Colors[colorScheme ?? 'light'];
 
   return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Kino</Text>
-        <Text style={[styles.subtitle, { color: colors.icon }]}>
-          Get started by logging in or creating a new account
+        <View style={styles.titleContainer}>
+
+        <Text style={[styles.title, { color: colors.text }]}>
+          {intl.formatMessage({ id: 'onboarding.start.title' })}
         </Text>
+        <Text style={[styles.subtitle, { color: colors.icon }]}>
+          {intl.formatMessage({ id: 'onboarding.start.subtitle' })}
+        </Text>
+        </View>
 
         <View style={styles.buttonContainer}>
-          <Pressable
-            style={[styles.button, styles.primaryButton, { backgroundColor: colors.tint }]}
+          <ThemedButton
+            title={intl.formatMessage({ id: 'onboarding.start.button' })}
             onPress={() => router.push('/(auth)/onboarding1')}
-          >
-            <Text style={styles.primaryButtonText}>Start</Text>
-          </Pressable>
+            style={styles.startButton}
+          />
+          <View style={styles.loginContainer}>
+            <ThemedLink
+              title={intl.formatMessage({ id: 'onboarding.start.loginLink' })}
+              onPress={() => router.push('/(auth)/login')}
+              variant="primary"
+            />
+          </View>
+          </View>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -38,52 +62,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    width: '80%',
-    maxWidth: 400,
-    alignItems: 'center',
+    flex: 1,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 16,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
     marginBottom: 48,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: spacing.lg,
   },
   buttonContainer: {
-    width: '100%',
-    gap: 16,
+    marginBottom: spacing.md,
   },
-  button: {
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    alignItems: 'center',
+  loginContainer: {
+    flexDirection: 'row',
     justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: spacing.sm,
   },
-  primaryButton: {
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+  loginPrompt: {
+    fontSize: 16,
   },
-  primaryButtonText: {
-    color: '#283C41',
-    fontSize: 18,
-    fontWeight: '600',
+  titleContainer: {
+    flex: 1,
   },
-  secondaryButton: {
-    borderWidth: 2,
-    backgroundColor: 'transparent',
-  },
-  secondaryButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
+  startButton: {
+    marginBottom: spacing.md,
+  }
 });
 

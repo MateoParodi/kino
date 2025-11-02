@@ -1,13 +1,15 @@
-import { Redirect } from "expo-router";
-import React from "react";
+// External modules and React-related imports
 import {
   createNativeBottomTabNavigator,
   NativeBottomTabNavigationEventMap,
   NativeBottomTabNavigationOptions,
 } from "@bottom-tabs/react-navigation";
 import { ParamListBase, TabNavigationState } from "@react-navigation/native";
-import { withLayoutContext } from "expo-router";
+import { Redirect, withLayoutContext } from "expo-router";
+import React from "react";
+import { useIntl } from "react-intl";
 
+// Application utilities and constants
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -21,6 +23,7 @@ const Tabs = withLayoutContext<
 >(BottomTabNavigator);
 
 export default function TabLayout() {
+  const intl = useIntl();
   const { session, loading } = useAuth();
 
   if (loading) {
@@ -40,24 +43,28 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: intl.formatMessage({ id: "tabs.home" }),
           tabBarIcon: () => ({ sfSymbol: "house" }),
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
+          title: intl.formatMessage({ id: "tabs.explore" }),
           tabBarIcon: () => ({ sfSymbol: "magnifyingglass" }),
         }}
       />
       <Tabs.Screen
         name="inbox"
         options={{
+          title: intl.formatMessage({ id: "tabs.inbox" }),
           tabBarIcon: () => ({ sfSymbol: "message" }),
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
+          title: intl.formatMessage({ id: "tabs.account" }),
           tabBarIcon: () => ({ sfSymbol: "person" }),
         }}
       />

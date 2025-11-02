@@ -1,11 +1,13 @@
 import Animated from 'react-native-reanimated';
 
+import spacing from '@/constants/spacing';
+
 export function HelloWave() {
   return (
     <Animated.Text
       style={{
         fontSize: 28,
-        lineHeight: 32,
+        lineHeight: spacing.xl,
         marginTop: -6,
         animationName: {
           '50%': { transform: [{ rotate: '25deg' }] },

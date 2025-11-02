@@ -33,6 +33,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('[AuthContext] session', session);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      console.log('[AuthContext] onAuthStateChange', session);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -63,6 +65,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          display_name: displayName,
+        },
+      },
     });
 
     if (error) {
@@ -70,16 +77,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     // If user was created, create their profile
-    if (data.user) {
-      const { error: profileError } = await supabase.from('users').insert({
-        id: data.user.id,
-        display_name: displayName,
-      });
+    // if (data.user) {
+    //   const { error: profileError } = await supabase.from('users').insert({
+    //     id: data.user.id,
+    //     display_name: displayName,
+    //   });
 
-      if (profileError) {
-        return { error: profileError };
-      }
-    }
+    //   if (profileError) {
+    //     return { error: profileError };
+    //   }
+    // }
 
     return { error: null };
   };
